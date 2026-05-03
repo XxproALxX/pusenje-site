@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehab | Stop Pušenju</title>
+
+<style>
+:root {
+    --bg: #f4f4f4;
+    --text: #222;
+    --primary: #1e3d59;
+}
+
+body.dark {
+    --bg: #121212;
+    --text: #eee;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: var(--primary);
+    color: white;
+    padding: 15px;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+}
+
+nav ul li {
+    margin: 0 10px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+    padding: 20px 0;
+}
+
+.section {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+button {
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.progress {
+    background: #ccc;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 20px;
+    background: green;
+    width: 0%;
+}
+
+.faq-item {
+    margin-bottom: 10px;
+}
+
+.faq-question {
+    background: var(--primary);
+    color: white;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.faq-answer {
+    display: none;
+    padding: 10px;
+    background: white;
+}
+
+footer {
+    background: var(--primary);
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+<h2>REHAB</h2>
+<ul>
+<li><a onclick="show('home')">Početna</a></li>
+<li><a onclick="show('plan')">Plan</a></li>
+<li><a onclick="show('tracker')">Tracker</a></li>
+<li><a onclick="show('kalk')">Kalkulator</a></li>
+<li><a onclick="show('faq')">FAQ</a></li>
+</ul>
+<button onclick="toggleDark()">🌙</button>
+</nav>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+<h2>Zašto prestati?</h2>
+<div class="cards">
+<div class="card">🚫 Smanjuje rizik od bolesti</div>
+<div class="card">💰 Štedi novac</div>
+<div class="card">❤️ Bolji kvalitet života</div>
+</div>
+</div>
+
+<!-- PLAN -->
+<div id="plan" class="section">
+<h2>Plan prestanka</h2>
+<input type="date" id="quitDate">
+<button onclick="savePlan()">Spremi datum</button>
+<p id="savedPlan"></p>
+</div>
+
+<!-- TRACKER -->
+<div id="tracker" class="section">
+<h2>Napredak</h2>
+<p id="days"></p>
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+</div>
+
+<!-- KALKULATOR -->
+<div id="kalk" class="section">
+<h2>Kalkulator štete</h2>
+<input type="number" id="price" placeholder="Cijena kutije">
+<input type="number" id="perday" placeholder="Kutija dnevno">
+<button onclick="calc()">Izračunaj</button>
+<p id="out"></p>
+</div>
+
+<!-- FAQ -->
+<div id="faq" class="section">
+<h2>FAQ</h2>
+
+<div class="faq-item">
+<div class="faq-question" onclick="toggleFaq(this)">Da li je teško prestati?</div>
+<div class="faq-answer">Jeste, ali uz plan i podršku je moguće.</div>
+</div>
+
+<div class="faq-item">
+<div class="faq-question" onclick="toggleFaq(this)">Koliko traje kriza?</div>
+<div class="faq-answer">Najčešće 1-2 sedmice.</div>
+</div>
+
+</div>
+
+</div>
+
+<footer>
+<p>&copy; 2026 Rehab App</p>
+</footer>
+
+<script>
+// NAVIGACIJA
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+// DARK MODE
+function toggleDark(){
+document.body.classList.toggle('dark');
+}
+
+// PLAN
+function savePlan(){
+let date=document.getElementById('quitDate').value;
+localStorage.setItem('quitDate',date);
+document.getElementById('savedPlan').innerText="Spremljeno: "+date;
+}
+
+// TRACKER
+function updateTracker(){
+let date=localStorage.getItem('quitDate');
+if(!date) return;
+
+let start=new Date(date);
+let now=new Date();
+let diff=Math.floor((now-start)/(1000*60*60*24));
+
+document.getElementById('days').innerText="Dani bez cigareta: "+diff;
+
+let percent=Math.min(diff,30)/30*100;
+document.getElementById('bar').style.width=percent+"%";
+}
+setInterval(updateTracker,1000);
+
+// KALKULATOR
+function calc(){
+let p=price.value;
+let d=perday.value;
+let yearly=p*d*365;
+let lifeLost=d*11*365; // approx minutes
+
+out.innerHTML="Godišnje trošiš: "+yearly+" KM<br>Izgubljeno minuta života: "+lifeLost;
+}
+
+// FAQ
+function toggleFaq(el){
+let ans=el.nextElementSibling;
+ans.style.display = ans.style.display==="block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>
